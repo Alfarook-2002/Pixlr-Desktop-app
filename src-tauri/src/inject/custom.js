@@ -210,24 +210,24 @@
 
   window.__pakeShowSwitchSplash = (iconHtml, label) => {
     const root = document.body || document.documentElement;
-    if (!root || document.getElementById('__pake_switch_splash')) return false;
-    const overlay = document.createElement('div');
-    overlay.id = '__pake_switch_splash';
-    overlay.innerHTML = `${iconHtml}<span>${label || ''}</span>`;
+    if (!root || document.getElementById("__pake_switch_splash")) return false;
+    const overlay = document.createElement("div");
+    overlay.id = "__pake_switch_splash";
+    overlay.innerHTML = `${iconHtml}<span>${label || ""}</span>`;
     root.appendChild(overlay);
     return true;
   };
   const boot = () => {
     const root = document.head || document.documentElement;
     if (!root) return false;
-    if (!document.getElementById('__pake_pixlr_css')) {
-      const style = document.createElement('style');
-      style.id = '__pake_pixlr_css';
+    if (!document.getElementById("__pake_pixlr_css")) {
+      const style = document.createElement("style");
+      style.id = "__pake_pixlr_css";
       style.textContent = css;
       root.appendChild(style);
     }
     try {
-      const pending = sessionStorage.getItem('__pake_switch_payload');
+      const pending = sessionStorage.getItem("__pake_switch_payload");
       if (pending) {
         const { iconHtml, label } = JSON.parse(pending);
         window.__pakeShowSwitchSplash(iconHtml, label);
@@ -237,176 +237,228 @@
   };
 
   if (!boot()) {
-    const obs = new MutationObserver(() => { if (boot()) obs.disconnect(); });
+    const obs = new MutationObserver(() => {
+      if (boot()) obs.disconnect();
+    });
     obs.observe(document, { childList: true });
   }
 })();
 
 // 2. Lightweight one-shot setup + Arabic option (LTR layout, no broken sliders)
-window.addEventListener('DOMContentLoaded', () => {
-  if (location.hostname !== 'pixlr.com') return;
+window.addEventListener(
+  "DOMContentLoaded",
+  () => {
+    if (location.hostname !== "pixlr.com") return;
 
-  const existingSplash = document.getElementById('__pake_switch_splash');
-  if (existingSplash) {
-    sessionStorage.removeItem('__pake_switch_payload');
-    requestAnimationFrame(() => {
-      existingSplash.classList.add('fade-out');
-      setTimeout(() => existingSplash.remove(), 240);
-    });
-  }
-
-  document.addEventListener('click', (e) => {
-    const link = e.target.closest('nav menu a[href]');
-    if (!link) return;
-    const href = link.getAttribute('href');
-    if (!href || href === location.pathname || href.startsWith('#')) return;
-    const iconEl = link.querySelector('img, svg');
-    const label = link.querySelector('span')?.textContent?.trim() || link.getAttribute('tooltip') || '';
-    if (iconEl) {
-      const payload = { iconHtml: iconEl.outerHTML, label };
-      try { sessionStorage.setItem('__pake_switch_payload', JSON.stringify(payload)); } catch (_) {}
-      window.__pakeShowSwitchSplash?.(payload.iconHtml, payload.label);
+    const existingSplash = document.getElementById("__pake_switch_splash");
+    if (existingSplash) {
+      sessionStorage.removeItem("__pake_switch_payload");
+      requestAnimationFrame(() => {
+        existingSplash.classList.add("fade-out");
+        setTimeout(() => existingSplash.remove(), 240);
+      });
     }
-  }, true);
 
-  const collageBtn = document.getElementById('splash-open-collage');
-  const collageNavSvg = document.querySelector('nav a[href="/photo-collage/"] svg');
-  if (collageBtn && collageNavSvg && !collageBtn.querySelector('svg')) {
-    collageBtn.prepend(collageNavSvg.cloneNode(true));
-  }
-
-  window.openNews = () => {};
-  try {
-    const userSettings = JSON.parse(localStorage.getItem('user-settings') || '{}');
-    if (!userSettings.lastNewsCheck || userSettings.lastNewsCheck < '2099-01-01T00:00:00Z') {
-      userSettings.lastNewsCheck = '2099-01-01T00:00:00Z';
-      localStorage.setItem('user-settings', JSON.stringify(userSettings));
-    }
-    for (const key of ['preferences', 'user-settings', 'pixlr-settings']) {
-      const raw = localStorage.getItem(key);
-      if (raw && raw.startsWith('{')) {
-        const obj = JSON.parse(raw);
-        obj.performanceMode = true; obj.performance = true;
-        obj.legacySave = true; obj.useLegacySave = true;
-        obj.hideAiPrompt = true;
-        localStorage.setItem(key, JSON.stringify(obj));
-      }
-    }
-  } catch (_) {}
-
-  setTimeout(() => {
-    const btn = Array.from(document.querySelectorAll('button, a')).find(
-      (el) => el.textContent && el.textContent.trim().toLowerCase() === 'reject'
+    document.addEventListener(
+      "click",
+      (e) => {
+        const link = e.target.closest("nav menu a[href]");
+        if (!link) return;
+        const href = link.getAttribute("href");
+        if (!href || href === location.pathname || href.startsWith("#")) return;
+        const iconEl = link.querySelector("img, svg");
+        const label =
+          link.querySelector("span")?.textContent?.trim() ||
+          link.getAttribute("tooltip") ||
+          "";
+        if (iconEl) {
+          const payload = { iconHtml: iconEl.outerHTML, label };
+          try {
+            sessionStorage.setItem(
+              "__pake_switch_payload",
+              JSON.stringify(payload),
+            );
+          } catch (_) {}
+          window.__pakeShowSwitchSplash?.(payload.iconHtml, payload.label);
+        }
+      },
+      true,
     );
-    if (btn) btn.click();
-  }, 800);
 
-  const isArabic = () => localStorage.getItem('__pake_lang') === 'ar';
-  const translateTree = (root = document.body) => {
-    const dict = window.__PAKE_AR_DICT;
-    if (!isArabic() || !dict || !root) return;
-
-    // Build lowercase lookup map once so uppercase CSS/HTML labels (SPOT, OBJECT) match too
-    if (!window.__PAKE_AR_LOWER) {
-      window.__PAKE_AR_LOWER = {};
-      for (const [k, v] of Object.entries(dict)) {
-        window.__PAKE_AR_LOWER[k.toLowerCase()] = v;
-      }
+    const collageBtn = document.getElementById("splash-open-collage");
+    const collageNavSvg = document.querySelector(
+      'nav a[href="/photo-collage/"] svg',
+    );
+    if (collageBtn && collageNavSvg && !collageBtn.querySelector("svg")) {
+      collageBtn.prepend(collageNavSvg.cloneNode(true));
     }
-    const lookup = (str) => {
-      if (!str) return null;
-      const t = str.trim();
-      return dict[t] || window.__PAKE_AR_LOWER[t.toLowerCase()] || null;
+
+    window.openNews = () => {};
+    try {
+      const userSettings = JSON.parse(
+        localStorage.getItem("user-settings") || "{}",
+      );
+      if (
+        !userSettings.lastNewsCheck ||
+        userSettings.lastNewsCheck < "2099-01-01T00:00:00Z"
+      ) {
+        userSettings.lastNewsCheck = "2099-01-01T00:00:00Z";
+        localStorage.setItem("user-settings", JSON.stringify(userSettings));
+      }
+      for (const key of ["preferences", "user-settings", "pixlr-settings"]) {
+        const raw = localStorage.getItem(key);
+        if (raw && raw.startsWith("{")) {
+          const obj = JSON.parse(raw);
+          obj.performanceMode = true;
+          obj.performance = true;
+          obj.legacySave = true;
+          obj.useLegacySave = true;
+          obj.hideAiPrompt = true;
+          localStorage.setItem(key, JSON.stringify(obj));
+        }
+      }
+    } catch (_) {}
+
+    setTimeout(() => {
+      const btn = Array.from(document.querySelectorAll("button, a")).find(
+        (el) =>
+          el.textContent && el.textContent.trim().toLowerCase() === "reject",
+      );
+      if (btn) btn.click();
+    }, 800);
+
+    const isArabic = () => localStorage.getItem("__pake_lang") === "ar";
+    const translateTree = (root = document.body) => {
+      const dict = window.__PAKE_AR_DICT;
+      if (!isArabic() || !dict || !root) return;
+
+      // Build lowercase lookup map once so uppercase CSS/HTML labels (SPOT, OBJECT) match too
+      if (!window.__PAKE_AR_LOWER) {
+        window.__PAKE_AR_LOWER = {};
+        for (const [k, v] of Object.entries(dict)) {
+          window.__PAKE_AR_LOWER[k.toLowerCase()] = v;
+        }
+      }
+      const lookup = (str) => {
+        if (!str) return null;
+        const t = str.trim();
+        return dict[t] || window.__PAKE_AR_LOWER[t.toLowerCase()] || null;
+      };
+
+      if (typeof I18N_STRINGS !== "undefined") {
+        for (const [k, v] of Object.entries(I18N_STRINGS)) {
+          const ar = lookup(v);
+          if (ar) I18N_STRINGS[k] = ar;
+        }
+      }
+
+      const walker = document.createTreeWalker(
+        root,
+        NodeFilter.SHOW_TEXT,
+        null,
+      );
+      let node;
+      while ((node = walker.nextNode())) {
+        const tag = node.parentElement?.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA") continue;
+        const trimmed = node.nodeValue.trim();
+        const ar = lookup(trimmed);
+        if (ar) node.nodeValue = node.nodeValue.replace(trimmed, ar);
+      }
+
+      // Also translate tooltip, title, and placeholder attributes
+      root
+        .querySelectorAll?.("[tooltip], [title], [placeholder]")
+        .forEach((el) => {
+          for (const attr of ["tooltip", "title", "placeholder"]) {
+            const val = el.getAttribute(attr);
+            const ar = lookup(val);
+            if (ar) el.setAttribute(attr, ar);
+          }
+        });
     };
 
-    if (typeof I18N_STRINGS !== 'undefined') {
-      for (const [k, v] of Object.entries(I18N_STRINGS)) {
-        const ar = lookup(v);
-        if (ar) I18N_STRINGS[k] = ar;
+    if (isArabic()) {
+      document.documentElement.lang = "ar";
+      translateTree(document.body);
+      const ddVal = document.querySelector(
+        "#dropdown-language .user-dropdown-value",
+      );
+      if (ddVal) ddVal.textContent = "العربية";
+    }
+
+    const injectArabicOptions = () => {
+      const langList = document.querySelector(".pref-language-list");
+      if (langList && !langList.querySelector(".__pake-ar-opt")) {
+        const arLink = document.createElement("a");
+        arLink.href = "javascript:;";
+        arLink.textContent = "العربية";
+        arLink.className = isArabic()
+          ? "active __pake-ar-opt"
+          : "__pake-ar-opt";
+        if (isArabic())
+          langList
+            .querySelectorAll("a")
+            .forEach((a) => a.classList.remove("active"));
+        arLink.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          localStorage.setItem("__pake_lang", "ar");
+          location.reload();
+        });
+        langList.querySelectorAll("a:not(.__pake-ar-opt)").forEach((a) => {
+          a.addEventListener("click", () =>
+            localStorage.setItem("__pake_lang", "en"),
+          );
+        });
+        langList.prepend(arLink);
       }
-    }
 
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    let node;
-    while ((node = walker.nextNode())) {
-      const tag = node.parentElement?.tagName;
-      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
-      const trimmed = node.nodeValue.trim();
-      const ar = lookup(trimmed);
-      if (ar) node.nodeValue = node.nodeValue.replace(trimmed, ar);
-    }
-
-    // Also translate tooltip, title, and placeholder attributes
-    root.querySelectorAll?.('[tooltip], [title], [placeholder]').forEach((el) => {
-      for (const attr of ['tooltip', 'title', 'placeholder']) {
-        const val = el.getAttribute(attr);
-        const ar = lookup(val);
-        if (ar) el.setAttribute(attr, ar);
-      }
-    });
-  };
-
-  if (isArabic()) {
-    document.documentElement.lang = 'ar';
-    translateTree(document.body);
-    const ddVal = document.querySelector('#dropdown-language .user-dropdown-value');
-    if (ddVal) ddVal.textContent = 'العربية';
-  }
-
-  const injectArabicOptions = () => {
-    const langList = document.querySelector('.pref-language-list');
-    if (langList && !langList.querySelector('.__pake-ar-opt')) {
-      const arLink = document.createElement('a');
-      arLink.href = 'javascript:;';
-      arLink.textContent = 'العربية';
-      arLink.className = isArabic() ? 'active __pake-ar-opt' : '__pake-ar-opt';
-      if (isArabic()) langList.querySelectorAll('a').forEach((a) => a.classList.remove('active'));
-      arLink.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        localStorage.setItem('__pake_lang', 'ar');
-        location.reload();
-      });
-      langList.querySelectorAll('a:not(.__pake-ar-opt)').forEach((a) => {
-        a.addEventListener('click', () => localStorage.setItem('__pake_lang', 'en'));
-      });
-      langList.prepend(arLink);
-    }
-
-    const ddLang = document.getElementById('dropdown-language');
-    if (ddLang && !document.getElementById('__pake-dd-ar')) {
-      const arItem = document.createElement('div');
-      arItem.id = '__pake-dd-ar';
-      arItem.className = 'user-dropdown-item';
-      arItem.innerHTML = `
+      const ddLang = document.getElementById("dropdown-language");
+      if (ddLang && !document.getElementById("__pake-dd-ar")) {
+        const arItem = document.createElement("div");
+        arItem.id = "__pake-dd-ar";
+        arItem.className = "user-dropdown-item";
+        arItem.innerHTML = `
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
         <span>العربية</span>
-        <span class="user-dropdown-value">${isArabic() ? '✓' : ''}</span>
+        <span class="user-dropdown-value">${isArabic() ? "✓" : ""}</span>
       `;
-      arItem.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        localStorage.setItem('__pake_lang', isArabic() ? 'en' : 'ar');
-        location.reload();
-      });
-      ddLang.insertAdjacentElement('afterend', arItem);
-    }
-  };
+        arItem.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          localStorage.setItem("__pake_lang", isArabic() ? "en" : "ar");
+          location.reload();
+        });
+        ddLang.insertAdjacentElement("afterend", arItem);
+      }
+    };
 
-  injectArabicOptions();
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('#head-settings, #head-language, #dropdown-language, #user-dropdown, .sheet-nav-item, .user-dropdown-item')) {
-      setTimeout(() => {
-        if (localStorage.getItem('__pake_prefs_applied') !== '1') {
-          ['pref-performance-mode', 'pref-legacy-save', 'pref-hide-ai-prompt'].forEach((id) => {
-            const cb = document.getElementById(id);
-            if (cb && !cb.checked) document.querySelector(`label[for="${id}"]`)?.click();
-          });
-          if (document.getElementById('pref-legacy-save')?.checked) {
-            localStorage.setItem('__pake_prefs_applied', '1');
+    injectArabicOptions();
+    document.addEventListener("click", (e) => {
+      if (
+        e.target.closest(
+          "#head-settings, #head-language, #dropdown-language, #user-dropdown, .sheet-nav-item, .user-dropdown-item",
+        )
+      ) {
+        setTimeout(() => {
+          if (localStorage.getItem("__pake_prefs_applied") !== "1") {
+            [
+              "pref-performance-mode",
+              "pref-legacy-save",
+              "pref-hide-ai-prompt",
+            ].forEach((id) => {
+              const cb = document.getElementById(id);
+              if (cb && !cb.checked)
+                document.querySelector(`label[for="${id}"]`)?.click();
+            });
+            if (document.getElementById("pref-legacy-save")?.checked) {
+              localStorage.setItem("__pake_prefs_applied", "1");
+            }
           }
-        }
-        injectArabicOptions();
-      }, 200);
-    }
-  });
-}, { once: true });
+          injectArabicOptions();
+        }, 200);
+      }
+    });
+  },
+  { once: true },
+);

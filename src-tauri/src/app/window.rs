@@ -1306,7 +1306,8 @@ fn build_window(
     if let Some(script) = global_api_name_script(&window_config.url_type, custom_js) {
         window_builder = window_builder.initialization_script(script);
     }
-    window_builder = window_builder.initialization_script_for_all_frames(include_str!("../inject/ar.js"));
+    window_builder =
+        window_builder.initialization_script_for_all_frames(include_str!("../inject/ar.js"));
     window_builder = window_builder.initialization_script_for_all_frames(custom_js);
 
     #[cfg(target_os = "windows")]
@@ -1724,62 +1725,158 @@ fn build_window(
     }) {
         eprintln!("[Pake] Failed to access the web view for crash recovery: {error}");
     }
-        #[cfg(target_os = "windows")]
+    #[cfg(target_os = "windows")]
     if let Ok(win) = Ok::<_, ()>(window.clone()) {
         let _ = window.with_webview(move |wv| unsafe {
             use webview2_com::{Microsoft::Web::WebView2::Win32::*, *};
-            use windows::{Win32::{System::Com::IStream, UI::Shell::SHCreateMemStream}, core::{Interface, HSTRING}};
+            use windows::{
+                core::{Interface, HSTRING},
+                Win32::{System::Com::IStream, UI::Shell::SHCreateMemStream},
+            };
             use windows_sys::Win32::{Foundation::RECT, Graphics::Gdi::*};
 
             unsafe fn icon(g: u16) -> Option<IStream> {
                 let (s, hdc) = (32, CreateCompatibleDC(std::ptr::null_mut()));
                 let mut bits = std::ptr::null_mut();
-                let bmi = BITMAPINFO { bmiHeader: BITMAPINFOHEADER { biSize: 40, biWidth: s, biHeight: -s, biPlanes: 1, biBitCount: 32, ..std::mem::zeroed() }, ..std::mem::zeroed() };
+                let bmi = BITMAPINFO {
+                    bmiHeader: BITMAPINFOHEADER {
+                        biSize: 40,
+                        biWidth: s,
+                        biHeight: -s,
+                        biPlanes: 1,
+                        biBitCount: 32,
+                        ..std::mem::zeroed()
+                    },
+                    ..std::mem::zeroed()
+                };
                 let hbmp = CreateDIBSection(hdc, &bmi, 0, &mut bits, std::ptr::null_mut(), 0);
                 std::ptr::write_bytes(bits as *mut u8, 0, 4096);
                 let fnm: Vec<u16> = "Segoe Fluent Icons\0".encode_utf16().collect();
                 let hf = CreateFontW(-22, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, fnm.as_ptr());
                 let (ob, of) = (SelectObject(hdc, hbmp), SelectObject(hdc, hf));
-                SetBkMode(hdc, 1); SetTextColor(hdc, 0xFFFFFF);
-                DrawTextW(hdc, [g].as_ptr(), 1, &mut RECT { left: 0, top: 0, right: s, bottom: s }, 0x25);
+                SetBkMode(hdc, 1);
+                SetTextColor(hdc, 0xFFFFFF);
+                DrawTextW(
+                    hdc,
+                    [g].as_ptr(),
+                    1,
+                    &mut RECT {
+                        left: 0,
+                        top: 0,
+                        right: s,
+                        bottom: s,
+                    },
+                    0x25,
+                );
                 GdiFlush();
                 let px = std::slice::from_raw_parts(bits as *const u8, 4096);
                 let mut raw = Vec::with_capacity(4128);
-                for r in px.chunks_exact(128) { raw.push(0); for p in r.chunks_exact(4) { raw.extend_from_slice(&[255, 255, 255, p[0]]); } }
+                for r in px.chunks_exact(128) {
+                    raw.push(0);
+                    for p in r.chunks_exact(4) {
+                        raw.extend_from_slice(&[255, 255, 255, p[0]]);
+                    }
+                }
                 let (mut a, mut b) = (1u32, 0u32);
-                for &x in &raw { a = (a + x as u32) % 65521; b = (b + a) % 65521; }
+                for &x in &raw {
+                    a = (a + x as u32) % 65521;
+                    b = (b + a) % 65521;
+                }
                 let mut z = vec![0x78, 0x01, 0x01, 0x20, 0x10, 0xDF, 0xEF];
-                z.extend_from_slice(&raw); z.extend_from_slice(&((b << 16) | a).to_be_bytes());
+                z.extend_from_slice(&raw);
+                z.extend_from_slice(&((b << 16) | a).to_be_bytes());
                 let chk = |o: &mut Vec<u8>, t: &[u8; 4], d: &[u8]| {
-                    o.extend_from_slice(&(d.len() as u32).to_be_bytes()); o.extend_from_slice(t); o.extend_from_slice(d);
+                    o.extend_from_slice(&(d.len() as u32).to_be_bytes());
+                    o.extend_from_slice(t);
+                    o.extend_from_slice(d);
                     let mut c = !0u32;
-                    for &y in &o[o.len() - d.len() - 4..] { c ^= y as u32; for _ in 0..8 { c = if c & 1 != 0 { (c >> 1) ^ 0xEDB88320 } else { c >> 1 }; } }
+                    for &y in &o[o.len() - d.len() - 4..] {
+                        c ^= y as u32;
+                        for _ in 0..8 {
+                            c = if c & 1 != 0 {
+                                (c >> 1) ^ 0xEDB88320
+                            } else {
+                                c >> 1
+                            };
+                        }
+                    }
                     o.extend_from_slice(&(!c).to_be_bytes());
                 };
                 let mut png = vec![137, 80, 78, 71, 13, 10, 26, 10];
-                chk(&mut png, b"IHDR", &[0, 0, 0, 32, 0, 0, 0, 32, 8, 6, 0, 0, 0]); chk(&mut png, b"IDAT", &z); chk(&mut png, b"IEND", &[]);
-                SelectObject(hdc, of); DeleteObject(hf); SelectObject(hdc, ob); DeleteObject(hbmp); DeleteDC(hdc);
+                chk(
+                    &mut png,
+                    b"IHDR",
+                    &[0, 0, 0, 32, 0, 0, 0, 32, 8, 6, 0, 0, 0],
+                );
+                chk(&mut png, b"IDAT", &z);
+                chk(&mut png, b"IEND", &[]);
+                SelectObject(hdc, of);
+                DeleteObject(hf);
+                SelectObject(hdc, ob);
+                DeleteObject(hbmp);
+                DeleteDC(hdc);
                 SHCreateMemStream(Some(&png))
             }
 
-            let Ok(c11) = wv.controller().CoreWebView2().and_then(|c| c.cast::<ICoreWebView2_11>()) else { return; };
-            let Ok(env) = c11.Environment().and_then(|e| e.cast::<ICoreWebView2Environment9>()) else { return; };
-            let _ = c11.add_ContextMenuRequested(&ContextMenuRequestedEventHandler::create(Box::new(move |_, args| {
-                let items = args.unwrap().MenuItems()?;
-                let mut n = 0; items.Count(&mut n)?;
-                for i in (0..n).rev() { items.RemoveValueAtIndex(i)?; }
-                let entries: [(&str, u16, &str); 5] = [("Back", 0xE72B, "history.back()"), ("Forward", 0xE72A, "history.forward()"), ("Refresh", 0xE72C, "location.reload()"), ("", 0, ""), ("Clear app", 0xE74D, "localStorage.clear();location.reload()")];
-                for (idx, (lbl, glyph, js)) in entries.into_iter().enumerate() {
-                    let kind = if lbl.is_empty() { COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_SEPARATOR } else { COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_COMMAND };
-                    let it = env.CreateContextMenuItem(&HSTRING::from(lbl), if glyph == 0 { None } else { icon(glyph) }.as_ref(), kind)?;
-                    if !js.is_empty() {
-                        let w = win.clone();
-                        it.add_CustomItemSelected(&CustomItemSelectedEventHandler::create(Box::new(move |_, _| { let _ = w.eval(js); Ok(()) })), &mut 0)?;
+            let Ok(c11) = wv
+                .controller()
+                .CoreWebView2()
+                .and_then(|c| c.cast::<ICoreWebView2_11>())
+            else {
+                return;
+            };
+            let Ok(env) = c11
+                .Environment()
+                .and_then(|e| e.cast::<ICoreWebView2Environment9>())
+            else {
+                return;
+            };
+            let _ = c11.add_ContextMenuRequested(
+                &ContextMenuRequestedEventHandler::create(Box::new(move |_, args| {
+                    let items = args.unwrap().MenuItems()?;
+                    let mut n = 0;
+                    items.Count(&mut n)?;
+                    for i in (0..n).rev() {
+                        items.RemoveValueAtIndex(i)?;
                     }
-                    items.InsertValueAtIndex(idx as u32, &it)?;
-                }
-                Ok(())
-            })), &mut 0);
+                    let entries: [(&str, u16, &str); 5] = [
+                        ("Back", 0xE72B, "history.back()"),
+                        ("Forward", 0xE72A, "history.forward()"),
+                        ("Refresh", 0xE72C, "location.reload()"),
+                        ("", 0, ""),
+                        (
+                            "Clear app",
+                            0xE74D,
+                            "localStorage.clear();location.reload()",
+                        ),
+                    ];
+                    for (idx, (lbl, glyph, js)) in entries.into_iter().enumerate() {
+                        let kind = if lbl.is_empty() {
+                            COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_SEPARATOR
+                        } else {
+                            COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_COMMAND
+                        };
+                        let it = env.CreateContextMenuItem(
+                            &HSTRING::from(lbl),
+                            if glyph == 0 { None } else { icon(glyph) }.as_ref(),
+                            kind,
+                        )?;
+                        if !js.is_empty() {
+                            let w = win.clone();
+                            it.add_CustomItemSelected(
+                                &CustomItemSelectedEventHandler::create(Box::new(move |_, _| {
+                                    let _ = w.eval(js);
+                                    Ok(())
+                                })),
+                                &mut 0,
+                            )?;
+                        }
+                        items.InsertValueAtIndex(idx as u32, &it)?;
+                    }
+                    Ok(())
+                })),
+                &mut 0,
+            );
         });
     }
 
