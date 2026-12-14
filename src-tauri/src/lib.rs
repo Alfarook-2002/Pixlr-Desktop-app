@@ -497,10 +497,10 @@ pub fn run_app() {
     if !multi_instance {
         let instance_revealed = startup_window_revealed.clone();
         app_builder = app_builder.plugin(tauri_plugin_single_instance::init(
-            move |app, _args, _cwd| {
+            move |app, args, _cwd| {
                 // A second launch that only asks for an extension's page.
                 #[cfg(target_os = "windows")]
-                if let Some(id) = app::extensions::requested_settings(&_args) {
+                if let Some(id) = app::extensions::requested_settings(&args) {
                     app::extensions::open_page(app, &id);
                     return;
                 }
@@ -517,6 +517,15 @@ pub fn run_app() {
                     #[cfg(target_os = "macos")]
                     enter_configured_fullscreen(&window);
                     let _ = window.set_focus();
+
+                    #[cfg(target_os = "windows")]
+                    if let Some(script) = args
+                        .iter()
+                        .skip(1)
+                        .find_map(|arg| app::window::build_pxz_open_script(arg))
+                    {
+                        let _ = window.eval(&script);
+                    }
                 }
             },
         ));

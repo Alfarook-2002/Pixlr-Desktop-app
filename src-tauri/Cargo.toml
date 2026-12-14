@@ -1,12 +1,15 @@
 [package]
-name = "pake"
-version = "3.22.0"
-description = "🤱🏻 Turn any webpage into a desktop app with Rust."
-authors = ["Tw93"]
+name = "pixlr"
+version = "1.0.0"
+description = "Pixlr Desktop app"
+authors = ["Umar Alfarook"]
 license = "GPL-3.0-or-later"
-repository = "https://github.com/tw93/Pake"
 edition = "2021"
 rust-version = "1.85.0"
+
+[[bin]]
+name = "Pixlr"
+path = "src/main.rs"
 
 [lib]
 name = "app_lib"

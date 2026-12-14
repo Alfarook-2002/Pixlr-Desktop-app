@@ -1,7 +1,7 @@
 {
-  "productName": "Weekly",
-  "identifier": "com.pake.weekly",
-  "version": "3.22.0",
+  "productName": "Pixlr",
+  "identifier": "com.pixlr.desktop",
+  "version": "1.0.0",
   "app": {
     "withGlobalTauri": false,
     "security": {
@@ -11,5 +11,9 @@
   },
   "build": {
     "frontendDist": "../dist"
+  },
+  "bundle": {
+    "publisher": "Umar Alfarook",
+    "copyright": "Copyright © 2026 Umar Alfarook"
   }
 }

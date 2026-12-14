@@ -34,8 +34,10 @@ pub fn install(window: &WebviewWindow, target: Option<tauri::Url>) -> tauri::Res
                                 .file_name()
                                 .and_then(|name| name.to_str())
                                 .unwrap_or("download");
-                            let path = get_download_dir(download_window.app_handle())?
-                                .join(sanitize_download_filename(filename));
+                            let pixlr_dir = get_download_dir(download_window.app_handle())?.join("Pixlr");
+                            std::fs::create_dir_all(&pixlr_dir).map_err(|e| e.to_string())?;
+                            let path = pixlr_dir.join(sanitize_download_filename(filename));
+
                             let path = path
                                 .to_str()
                                 .ok_or("Download destination is not valid UTF-8")?;
