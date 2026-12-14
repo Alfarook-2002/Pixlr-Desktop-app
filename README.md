@@ -1,4 +1,5 @@
 # Pixlr Desktop App
+
 Pixlr.com Desktop app light weight uses your gpu max power and support Arabic language
 (A lightweight, hardware-accelerated Windows desktop client for **Pixlr** built with Rust and Tauri v2 (based on [Pake](https://github.com)).)
 
@@ -9,6 +10,7 @@ Pixlr.com Desktop app light weight uses your gpu max power and support Arabic la
 تطبيق سطح مكتب خفيف وسريع لنظام ويندوز مخصص لمنصة **Pixlr**، مبني بلغة Rust وإطار عمل Tauri v2.
 
 ### أبرز المميزات
+
 - **أقصى أداء لكرت الشاشة (GPU):** يضبط تفضيلات الرسوميات في ويندوز تلقائياً (`GpuPreference=2`) لتشغيل التطبيق على كرت الشاشة المنفصل (NVIDIA / AMD) بأعلى أداء وبدون تقطيع.
 - **دعم فتح ملفات `.pxz` مباشرة:** النقر المزدوج على أي ملف مشروع بصيغة `.pxz` في متصفح الملفات يفتح التطبيق ويحمّل المشروع مباشرة داخل المحرر.
 - **مجلد تنزيلات مخصص:** يحفظ جميع الصور والمشاريع المُصدّرة تلقائياً داخل مجلد `%USERPROFILE%\Downloads\Pixlr`.
@@ -39,11 +41,13 @@ Pixlr.com Desktop app light weight uses your gpu max power and support Arabic la
 ## Building from Source
 
 ### Prerequisites
+
 - [Node.js](https://nodejs.org) (v18+)
 - [Rust](https://rust-lang.org) (latest stable)
 - Microsoft Visual Studio C++ Build Tools & WebView2 Runtime
 
 ### Build Steps
+
 ```bash
 git clone https://github.com
 cd Pixlr-Desktop-app
@@ -57,4 +61,3 @@ The compiled installer will be generated at:
 ## License
 
 This project is licensed under the **GPL-3.0 License** — see the [LICENSE](LICENSE) file for details.
-
