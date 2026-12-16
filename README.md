@@ -1,7 +1,7 @@
 # Pixlr Desktop App
 
 Pixlr.com Desktop app light weight uses your gpu max power and support Arabic language
-(A lightweight, hardware-accelerated Windows desktop client for **Pixlr** built with Rust and Tauri v2 (based on [Pake](https://github.com)).)
+(A lightweight, hardware-accelerated Windows desktop client for **Pixlr** built with Rust and Tauri v2 (based on [Pake]([https://github.com](https://github.com/tw93/pake))).)
 
 <div dir="rtl">
 
