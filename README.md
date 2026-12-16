@@ -1,7 +1,7 @@
 # Pixlr Desktop App
 
 Pixlr.com Desktop app light weight uses your gpu max power and support Arabic language
-(A lightweight, hardware-accelerated Windows desktop client for **Pixlr** built with Rust and Tauri v2 (based on [Pake](<[https://github.com](https://github.com/tw93/pake)>)).)
+(A lightweight, hardware-accelerated Windows desktop client for **Pixlr** built with Rust and Tauri v2 (based on [Pake](https://github.com/tw93/pake).)
 
 <div dir="rtl">
 
@@ -34,7 +34,7 @@ Pixlr.com Desktop app light weight uses your gpu max power and support Arabic la
 
 ## Installation / التثبيت
 
-1. Go to the [**Releases**](<[https://github.com](https://github.com/Alfarook-2002/Pixlr-Desktop-app/releases/tag/v1)>) page.
+1. Go to the [**Releases**](https://github.com/Alfarook-2002/Pixlr-Desktop-app/releases/tag/v1) page.
 2. Download and run `Pixlr_1.0.0_x64-setup.exe`.
 3. Launch **Pixlr** from your Start Menu or double-click any `.pxz` file.
 
